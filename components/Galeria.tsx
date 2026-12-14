@@ -17,10 +17,10 @@ export function Galeria({ imagenes }: { imagenes: Imagen[] }) {
         </AnimatePresence>
       </div>
       {imagenes.length > 1 && (
-        <ul className="mt-4 flex gap-3">
+        <ul className="mt-4 flex gap-2.5 sm:gap-3">
           {imagenes.map((im, n) => (
-            <li key={im.src}>
-              <button type="button" onClick={() => setI(n)} aria-label={`Ver foto ${n + 1}: ${im.alt}`} aria-current={n === i} className={`relative block size-20 overflow-hidden rounded-2xl border-3 transition-colors sm:size-24 ${n === i ? "border-azul" : "border-transparent hover:border-linea"}`}>
+            <li key={im.src} className="w-20 min-w-0 sm:w-24">
+              <button type="button" onClick={() => setI(n)} aria-label={`Ver foto ${n + 1}: ${im.alt}`} aria-current={n === i} className={`relative block aspect-square w-full overflow-hidden rounded-2xl border-3 transition-colors ${n === i ? "border-azul" : "border-transparent hover:border-linea"}`}>
                 <Image src={im.src} alt="" fill sizes="96px" className="object-cover" />
               </button>
             </li>

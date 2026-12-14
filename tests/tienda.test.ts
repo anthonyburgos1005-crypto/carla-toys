@@ -25,13 +25,15 @@ test("buscador: tildes, plurales y varias palabras", () => {
   assert.deepEqual(slugs("hombre arana"), ["spider-man"]);
   assert.ok(slugs("MUÑECAS").length >= 4);
   assert.ok(slugs("munecas").length >= 4);
-  assert.deepEqual(slugs("bebé biberón"), ["maymay-baby"]);
+  assert.deepEqual(slugs("bebé biberón").sort(), ["bebe-comedor", "maymay-baby"]);
+  assert.deepEqual(slugs("oculista"), ["hayley-oculista"]);
   assert.deepEqual(slugs("CT-004"), ["dinosaurio-pista"]);
   assert.deepEqual(slugs("bicicleta"), []);
   assert.equal(slugs("   ").length, P.length);
 });
 
 test("filtros: solo aparecen cuando los datos los justifican", () => {
+  P.forEach((p) => (p.novedad = false));
   assert.deepEqual(filtrosUtiles(P), { precio: null, disponibilidad: false, ofertas: false, novedades: false });
   Object.assign(P[0], { precio: 100, precioPromocional: 80, stock: 3, novedad: true });
   Object.assign(P[1], { precio: 50 });

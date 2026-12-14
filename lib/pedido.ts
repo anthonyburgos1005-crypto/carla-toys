@@ -21,7 +21,7 @@ export function mensajePedido(r: Resumen, c: DatosCliente, sitio = ""): string {
   const entrega = tienda.entregas.find((e) => e.id === c.modalidad)!;
   const productos = r.detalles.map((d, i) => {
     const codigo = d.producto.sku ? ` (${d.producto.sku})` : "";
-    const variante = d.variante ? `\n   Variante: ${d.variante}` : "";
+    const variante = d.variante ? `\n   Modelo: ${d.variante}` : "";
     const precio = d.precio === null
       ? "Precio: por confirmar"
       : `Precio: ${formatearPrecio(d.precio)} | Subtotal: ${formatearPrecio(d.subtotal!)}`;

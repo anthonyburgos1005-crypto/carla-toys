@@ -17,7 +17,7 @@ const pasos = [
 export default function Inicio() {
   const todos = obtenerProductos();
   const ofertas = obtenerOfertas();
-  const novedades = todos.filter((p) => p.novedad);
+  const novedades = todos.filter((p) => p.novedad && !p.destacado);
   const promos = ofertas.length ? ofertas : novedades;
 
   return (

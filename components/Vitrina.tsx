@@ -6,11 +6,11 @@ import { obtenerProducto } from "@/lib/catalogo";
 /** ancho: parte de la repisa que ocupa cada juguete (suma 100 con los espacios). */
 const repisa: { slug: string; medidas: [number, number]; ancho: number; giro: number; movil: boolean }[] = [
   { slug: "mochila-mascota", medidas: [709, 900], ancho: 14.5, giro: -4, movil: true },
-  { slug: "maymay-baby", medidas: [900, 534], ancho: 20, giro: 2, movil: false },
+  { slug: "maymay-baby", medidas: [900, 538], ancho: 20, giro: 2, movil: false },
   { slug: "zooa-musical", medidas: [607, 900], ancho: 14, giro: -2, movil: true },
   { slug: "spider-man", medidas: [895, 900], ancho: 17.5, giro: 3, movil: true },
-  { slug: "bebe-comedor", medidas: [665, 900], ancho: 11, giro: -3, movil: false },
-  { slug: "dinosaurio-pista", medidas: [900, 315], ancho: 20, giro: 2, movil: false },
+  { slug: "family-house", medidas: [900, 829], ancho: 16, giro: -3, movil: false },
+  { slug: "stunt-twister", medidas: [900, 542], ancho: 18, giro: 2, movil: false },
 ];
 
 export function Vitrina() {

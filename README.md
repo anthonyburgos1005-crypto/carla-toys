@@ -20,12 +20,25 @@ Para editar sin instalar nada: abre el archivo en GitHub, pulsa el lápiz, cambi
 - **Quitar la web de internet:** Settings → Pages → Unpublish site, o borra el repositorio.
 - **Buscadores:** la web pide no aparecer en Google. Al lanzar la tienda, quita la línea `robots` de `app/layout.tsx`.
 
+## Panel de ventas
+
+Está en `/panel` (no hay enlaces hacia él en la tienda).
+
+1. Marca «Vendido, quitar», «Vendí 1» o escribe cuántas unidades tienes.
+2. Pulsa «Guardar cambios». Se abre GitHub con el registro ya escrito: pulsa el botón verde.
+3. En unos 2 minutos la web muestra el cambio. Lo que queda en 0 sale del catálogo.
+
+Cualquiera puede abrir la página, pero solo se aplican los cambios enviados desde la cuenta dueña del repositorio.
+Los registros quedan en la pestaña Issues, visibles para todos mientras el repositorio sea público.
+Las cantidades se guardan en `data/inventario.json` y tienen prioridad sobre el `stock` de `data/productos.ts`.
+
 ## Cambios frecuentes
 
 | Quiero cambiar… | Archivo |
 | --- | --- |
 | WhatsApp, correo, horario, redes, modalidades de entrega | `config/tienda.ts` |
-| Productos, precios, ofertas, stock | `data/productos.ts` |
+| Ventas y unidades que quedan | Panel de ventas: `/panel` |
+| Productos, precios, ofertas | `data/productos.ts` |
 | Categorías | `data/categorias.ts` |
 | Logotipo | `components/Logo.tsx` (archivos para redes en `public/marca/`) |
 
@@ -50,6 +63,6 @@ Los filtros de precio, disponibilidad, ofertas y novedades aparecen solos cuando
 
 ## Preparado, pero todavía no construido
 
-No hay panel administrativo, base de datos, registro de pedidos ni cobros en línea.
+No hay base de datos, registro de pedidos ni cobros en línea. El panel solo controla las unidades.
 Las pantallas leen los productos solo desde `lib/catalogo.ts`, así que se puede conectar una base de datos cambiando ese archivo.
 El pedido se arma en `lib/pedido.ts`: ahí se conectaría un registro de pedidos o una pasarela de pago.

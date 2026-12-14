@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import { agregar, fijarCantidad, leerGuardado, resumir } from "../lib/carrito.ts";
-import { disponibilidadDe, filtrar, filtrosUtiles, obtenerCategoria, obtenerProductos, obtenerRelacionados } from "../lib/catalogo.ts";
+import { disponibilidadDe, filtrar, filtrosUtiles, enVenta, obtenerCategoria, obtenerCategorias, obtenerEnVenta, obtenerProductos, obtenerRelacionados } from "../lib/catalogo.ts";
+import { aplicarInventario, aplicarTexto, articulosDe, cantidadCon, escribirCambios } from "../lib/inventario.ts";
+import { anotar, cantidadesDe, enlaceGuardar } from "../lib/panel.ts";
 import { enlaceWhatsapp, mensajePedido, sitioPublico, textoTotal } from "../lib/pedido.ts";
 import { porcentajeDescuento, precioFinal, tieneOferta } from "../lib/precio.ts";
 
 const P = obtenerProductos();
+// Las pruebas no dependen de lo que se haya vendido en la tienda real.
+P.forEach((p) => { p.stock = null; p.variantes = p.variantes.map(({ stock, ...v }) => v); });
 const copia = structuredClone(P);
 afterEach(() => P.forEach((p, i) => Object.assign(p, structuredClone(copia[i]))));
 const plano = (s: string) => s.replace(/ /g, " ");
@@ -111,4 +115,56 @@ test("relacionados: nunca el mismo producto", () => {
     assert.equal(r.length, 4);
     assert.ok(!r.includes(p));
   }
+});
+
+test("vendido: sale de la tienda, pero conserva su ficha", () => {
+  const p = P.find((x) => x.slug === "spider-man")!;
+  p.stock = 0;
+  assert.ok(!obtenerEnVenta().includes(p));
+  assert.ok(obtenerProductos().includes(p));
+  assert.notEqual(obtenerCategorias().find((c) => c.id === p.categoria)!.portada, p.slug);
+  for (const x of P) assert.ok(!obtenerRelacionados(x).includes(p));
+  const d = P.find((x) => x.variantes.length)!;
+  d.variantes[0].stock = 0;
+  assert.ok(enVenta(d), "quedan otros modelos");
+  d.variantes.forEach((v) => (v.stock = 0));
+  assert.ok(!enVenta(d));
+});
+
+test("panel: los cambios llegan igual a GitHub", () => {
+  const claves = new Set(articulosDe(P).map((a) => a.clave));
+  assert.ok(claves.has("ct-031:verde") && !claves.has("ct-031"));
+  const cambios = { "ct-001": { vendidos: 2 }, "ct-002": { fijo: 5, vendidos: 1 }, "ct-003": { fijo: null, vendidos: 0 }, "ct-031:verde": { fijo: 0, vendidos: 0 } };
+  const texto = escribirCambios(cambios);
+  assert.equal(texto, "ct-001 -2\nct-002 = 4\nct-003 = sin contar\nct-031:verde = 0");
+  const cuerpo = "Cambios del panel\r\n\r\n```\r\n" + texto.replaceAll("\n", "\r\n") + "\r\n```\r\n- Zooa: -2";
+  assert.deepEqual(aplicarTexto({ "ct-001": 1, "ct-003": 7, "ct-010": 3 }, cuerpo, claves), { "ct-001": 0, "ct-002": 4, "ct-010": 3, "ct-031:verde": 0 });
+  assert.throws(() => aplicarTexto({}, "ct-999 = 1", claves), /No existe/);
+  assert.throws(() => aplicarTexto({}, "ct-001 -1", claves), /no tiene cantidad/);
+  assert.throws(() => aplicarTexto({}, "hola; rm -rf", claves), /No hay cambios/);
+  assert.equal(cantidadCon(null, { vendidos: 0 }), null);
+  const q = aplicarInventario(P, { "ct-002": 0, "ct-031:verde": 2 });
+  assert.equal(q.find((p) => p.id === "ct-002")!.stock, 0);
+  assert.equal(q.find((p) => p.id === "ct-031")!.variantes[0].stock, 2);
+});
+
+test("panel: anota, deshace y arma el enlace", () => {
+  const a = articulosDe(P);
+  const cant = cantidadesDe(P, { "ct-001": 3 });
+  assert.equal(cant["ct-001"], 3);
+  assert.equal(cant["ct-005"], null);
+  let c = anotar({}, "ct-001", 3, { vendidos: 1 });
+  c = anotar(c, "ct-005", null, { fijo: 0, vendidos: 0 });
+  assert.deepEqual(anotar({}, "ct-001", 3, { fijo: 3, vendidos: 0 }), {});
+  assert.deepEqual(Object.keys(anotar(c, "ct-005", null, { vendidos: 0 })), ["ct-001"]);
+  const u = new URL(enlaceGuardar("ABC", c, a, cant));
+  assert.equal(u.origin + u.pathname, "https://github.com/anthonyburgos1005-crypto/carla-toys/issues/new");
+  assert.equal(u.searchParams.get("title"), "Ventas ABC");
+  const claves = new Set(a.map((x) => x.clave));
+  const r = aplicarTexto({ "ct-001": 3 }, u.searchParams.get("body")!, claves);
+  assert.deepEqual(r, { "ct-001": 2, "ct-005": 0 });
+  const todo = Object.fromEntries(a.map((x) => [x.clave, { fijo: 999, vendidos: 0 }]));
+  const largo = enlaceGuardar("ABC", todo, a, cant);
+  assert.ok(largo.length < 7000, String(largo.length));
+  assert.equal(Object.keys(aplicarTexto({}, new URL(largo).searchParams.get("body")!, claves)).length, a.length);
 });

@@ -27,6 +27,9 @@ export const tienda = {
     youtube: "",
   },
 
+  /** Cuenta y repositorio de GitHub donde se guardan las ventas del panel. */
+  repositorio: "anthonyburgos1005-crypto/carla-toys",
+
   /** Modalidades que el cliente puede elegir al pedir. */
   entregas: [
     { id: "envio", nombre: "Envío a domicilio", campo: "Dirección de entrega", ejemplo: "Calle, número, distrito y una referencia" },

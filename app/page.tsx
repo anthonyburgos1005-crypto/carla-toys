@@ -4,7 +4,7 @@ import { CUADRICULA, TarjetaProducto } from "@/components/TarjetaProducto";
 import { OsitoJugable } from "@/components/Logo";
 import { Vitrina } from "@/components/Vitrina";
 import { BotonWhatsapp, IconoWhatsapp } from "@/components/Whatsapp";
-import { obtenerCategorias, obtenerDestacados, obtenerOfertas, obtenerProductos } from "@/lib/catalogo";
+import { obtenerCategorias, obtenerDestacados, obtenerEnVenta, obtenerOfertas } from "@/lib/catalogo";
 
 const fondos = { azul: "bg-azul-fuerte text-white sobre-oscuro", amarillo: "bg-amarillo", coral: "bg-coral", turquesa: "bg-turquesa" };
 const pasos = [
@@ -15,7 +15,7 @@ const pasos = [
 ];
 
 export default function Inicio() {
-  const todos = obtenerProductos();
+  const todos = obtenerEnVenta();
   const ofertas = obtenerOfertas();
   const novedades = todos.filter((p) => p.novedad && !p.destacado);
   const promos = ofertas.length ? ofertas : novedades;

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { enlaceWhatsapp } from "@/lib/pedido";
 import { useInterfaz } from "./Interfaz";
@@ -24,6 +25,8 @@ export function BotonWhatsapp({ mensaje, className, children, etiqueta }: { mens
 }
 
 export function WhatsappFlotante() {
+  // El panel es para quien vende y ahí taparía el botón de guardar.
+  if (usePathname().startsWith("/panel")) return null;
   return (
     <BotonWhatsapp mensaje="Hola, CARLA TOYS. Quiero hacer una consulta." etiqueta="Escribir por WhatsApp" className="fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-turquesa text-noche ring-4 ring-white transition-transform duration-200 hover:scale-108 active:scale-95 sm:right-6 sm:bottom-6">
       <IconoWhatsapp size={30} />

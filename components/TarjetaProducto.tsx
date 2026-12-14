@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { disponibilidadDe } from "@/lib/catalogo";
+import { enVenta } from "@/lib/catalogo";
 import { porcentajeDescuento, tieneOferta } from "@/lib/precio";
 import type { Producto } from "@/lib/tipos";
 import { useInterfaz } from "./Interfaz";
@@ -11,7 +11,7 @@ import { Estado, Precio } from "./Precio";
 
 export function TarjetaProducto({ producto: p, prioridad = false }: { producto: Producto; prioridad?: boolean }) {
   const { agregar } = useInterfaz();
-  const agotado = disponibilidadDe(p) === "agotado";
+  const agotado = !enVenta(p);
   const url = `/producto/${p.slug}`;
   const clasesBoton = "boton min-h-11 w-full bg-azul-fuerte px-2 text-base text-white hover:bg-noche";
   return (

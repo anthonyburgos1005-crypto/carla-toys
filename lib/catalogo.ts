@@ -3,21 +3,33 @@
  * datos o de un panel, solo cambia este archivo: las pantallas no se enteran.
  */
 import { categorias } from "../data/categorias.ts";
-import { productos } from "../data/productos.ts";
+import inventario from "../data/inventario.json" with { type: "json" };
+import { productos as fichas } from "../data/productos.ts";
+import { aplicarInventario } from "./inventario.ts";
 import { precioFinal, tieneOferta } from "./precio.ts";
 import type { Categoria, Disponibilidad, Producto } from "./tipos.ts";
 
+const productos = aplicarInventario(fichas, inventario);
+
+/** Todos, también los vendidos: su página sigue existiendo y dice "Agotado". */
 export const obtenerProductos = (): Producto[] => productos;
+/** Lo que se muestra en la tienda: sale lo que ya se vendió por completo. */
+export const obtenerEnVenta = (): Producto[] => productos.filter(enVenta);
 export const obtenerProducto = (slug: string) => productos.find((p) => p.slug === slug);
 export const obtenerProductoPorId = (id: string) => productos.find((p) => p.id === id);
-export const obtenerCategorias = (): Categoria[] => categorias.filter((c) => productos.some((p) => p.categoria === c.id));
+/** Solo categorías con juguetes. Si el de la portada se vendió, la ilustra otro. */
+export const obtenerCategorias = (): Categoria[] => categorias.flatMap((c) => {
+  const suyos = obtenerEnVenta().filter((p) => p.categoria === c.id);
+  if (!suyos.length) return [];
+  return [suyos.some((p) => p.slug === c.portada) ? c : { ...c, portada: suyos[0].slug }];
+});
 export const obtenerCategoria = (id: string) => categorias.find((c) => c.id === id);
-export const obtenerOfertas = () => productos.filter(tieneOferta);
-export const obtenerDestacados = () => [...productos].sort((a, b) => Number(b.destacado) - Number(a.destacado));
+export const obtenerOfertas = () => obtenerEnVenta().filter(tieneOferta);
+export const obtenerDestacados = () => obtenerEnVenta().sort((a, b) => Number(b.destacado) - Number(a.destacado));
 
 export function obtenerRelacionados(p: Producto, limite = 4): Producto[] {
-  const elegidos = p.relacionados.map(obtenerProducto).filter((x): x is Producto => !!x && x.id !== p.id);
-  const resto = productos.filter((x) => x.id !== p.id && !elegidos.includes(x));
+  const elegidos = p.relacionados.map(obtenerProducto).filter((x): x is Producto => !!x && x.id !== p.id && enVenta(x));
+  const resto = obtenerEnVenta().filter((x) => x.id !== p.id && !elegidos.includes(x));
   const mismaCategoria = resto.filter((x) => x.categoria === p.categoria);
   const otros = resto.filter((x) => x.categoria !== p.categoria);
   return [...elegidos, ...mismaCategoria, ...otros].slice(0, limite);
@@ -28,6 +40,11 @@ export function disponibilidadDe(p: Producto, varianteId: string | null = null):
   const stock = stockDe(p, varianteId);
   if (p.disponibilidad === "agotado" || stock === 0) return "agotado";
   return stock !== null ? "disponible" : p.disponibilidad;
+}
+
+/** Con modelos para elegir, sigue en venta mientras quede alguno. */
+export function enVenta(p: Producto): boolean {
+  return p.variantes.length ? p.variantes.some((v) => disponibilidadDe(p, v.id) !== "agotado") : disponibilidadDe(p) !== "agotado";
 }
 
 export function stockDe(p: Producto, varianteId: string | null = null): number | null {

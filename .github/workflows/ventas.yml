@@ -1,0 +1,49 @@
+name: Registrar ventas
+
+# El panel (/panel) abre un "issue" con los cambios. Solo se aplican si lo
+# envió la cuenta dueña del repositorio; los de cualquier otra se ignoran.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+jobs:
+  registrar:
+    if: github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Ventas')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CAMBIOS: ${{ github.event.issue.body }}
+      NUMERO: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Actualizar el inventario
+        run: |
+          git config user.name "Panel de ventas"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Si dos ventas llegan juntas, la segunda parte de lo que dejó la primera.
+          for intento in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            node scripts/inventario.mjs
+            git diff --quiet && exit 0
+            git commit -qam "Ventas del panel (issue $NUMERO)"
+            git push -q origin HEAD:main && exit 0
+            sleep $((intento * 2))
+          done
+          exit 1
+      - name: Publicar la web
+        run: gh workflow run publicar.yml --ref main
+      - name: Cerrar
+        run: gh issue close "$NUMERO" --comment "Listo. El catálogo se actualiza en un par de minutos."
+      - name: Avisar si falló
+        if: failure()
+        run: gh issue comment "$NUMERO" --body "No se pudo aplicar el cambio. Vuelve al panel, actualiza la página e inténtalo otra vez."

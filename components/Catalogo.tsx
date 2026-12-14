@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Search, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { filtrar, filtrosUtiles, obtenerCategoria, obtenerCategorias, obtenerProductos, type Filtros } from "@/lib/catalogo";
+import { filtrar, filtrosUtiles, obtenerCategoria, obtenerCategorias, obtenerEnVenta, type Filtros } from "@/lib/catalogo";
 import { formatearPrecio } from "@/lib/precio";
 import { CUADRICULA, TarjetaProducto } from "./TarjetaProducto";
 import { BotonWhatsapp, IconoWhatsapp } from "./Whatsapp";
@@ -16,7 +16,7 @@ type Orden = keyof typeof ORDENES;
 export function Catalogo() {
   const params = useSearchParams();
   const router = useRouter();
-  const todos = obtenerProductos();
+  const todos = useMemo(obtenerEnVenta, []);
   const utiles = useMemo(() => filtrosUtiles(todos), [todos]);
 
   const q = params.get("q") ?? "";

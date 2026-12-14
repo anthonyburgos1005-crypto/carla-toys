@@ -31,8 +31,8 @@ export function CompraProducto({ producto: p }: { producto: Producto }) {
           <legend className="mb-2 font-display text-lg font-semibold">Elige una opción</legend>
           <div className="flex flex-wrap gap-2">
             {p.variantes.map((v) => (
-              <label key={v.id} className="cursor-pointer rounded-full border-2 border-linea px-4 py-2 font-semibold has-checked:border-azul has-checked:bg-nube has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-azul-fuerte">
-                <input type="radio" name="variante" value={v.id} checked={varianteId === v.id} onChange={() => { setVariante(v.id); setCantidad(1); }} className="sr-only" />{v.nombre}
+              <label key={v.id} className="cursor-pointer has-disabled:cursor-not-allowed has-disabled:text-tinta has-disabled:line-through rounded-full border-2 border-linea px-4 py-2 font-semibold has-checked:border-azul has-checked:bg-nube has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-azul-fuerte">
+                <input type="radio" name="variante" value={v.id} checked={varianteId === v.id} disabled={disponibilidadDe(p, v.id) === "agotado"} onChange={() => { setVariante(v.id); setCantidad(1); }} className="sr-only" />{v.nombre}
               </label>
             ))}
           </div>

@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --color-azul: #3478f6;
+  --color-azul-fuerte: #1b5cd8;
+  --color-amarillo: #ffd447;
+  --color-coral: #ff6b62;
+  --color-turquesa: #42cfc2;
+  --color-noche: #18243b;
+  --color-tinta: #46536c;
+  --color-linea: #dfe6f1;
+  --color-nube: #f1f6ff;
+  --color-error: #b3261e;
+  --font-display: var(--fuente-fredoka), system-ui, sans-serif;
+  --font-sans: var(--fuente-nunito), system-ui, sans-serif;
+  --ease-salida: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 6rem; scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+  html:has(dialog[open]) { overflow: hidden; }
+  body { @apply bg-white font-sans text-noche antialiased; font-size: 1.0625rem; line-height: 1.6; }
+  h1, h2, h3 { @apply font-display font-semibold text-balance; line-height: 1.08; letter-spacing: -0.01em; }
+  a, button, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-azul-fuerte); outline-offset: 3px; }
+  .sobre-oscuro :focus-visible, .sobre-oscuro:focus-visible { outline-color: var(--color-amarillo); }
+  ::selection { background: var(--color-amarillo); color: var(--color-noche); }
+}
+
+@utility contenedor { width: min(100% - 2.5rem, 78rem); margin-inline: auto; }
+
+@utility boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+  min-height: 3rem; padding: 0.6rem 1.4rem; border-radius: 999px;
+  font-family: var(--font-display); font-weight: 600; font-size: 1.0625rem; line-height: 1.15; text-align: center;
+  transition: transform 160ms var(--ease-salida), background-color 160ms, color 160ms;
+  &:active { transform: scale(0.97); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+@utility campo {
+  width: 100%; min-height: 3.1rem; padding: 0.7rem 1rem; border-radius: 0.9rem;
+  border: 2px solid var(--color-linea); background: white; font-size: 1.0625rem;
+  transition: border-color 160ms;
+  &:hover { border-color: #b9c6dc; }
+  &:focus { border-color: var(--color-azul); outline: none; }
+  &[aria-invalid="true"] { border-color: var(--color-error); }
+}
+
+/* Vitrina de portada: los juguetes caen uno a uno sobre la repisa. */
+@keyframes caer {
+  0% { transform: translateY(-3.5rem) rotate(var(--giro, -3deg)); opacity: 0; }
+  55% { transform: translateY(0) rotate(0); opacity: 1; }
+  72% { transform: translateY(-0.5rem) rotate(calc(var(--giro, -3deg) * -0.3)); }
+  100% { transform: none; opacity: 1; }
+}
+.cae { animation: caer 760ms var(--ease-salida) backwards; animation-delay: calc(var(--i) * 90ms + 120ms); transform-origin: 50% 100%; }
+
+@keyframes saludar { 0%, 100% { transform: none; } 35% { transform: translateY(-34px) rotate(-7deg); } 70% { transform: rotate(4deg); } }
+.logo-saltarin > g:last-child { transform-box: fill-box; transform-origin: 50% 100%; }
+@media (hover: hover) { a:hover .logo-saltarin > g:last-child { animation: saludar 600ms ease-in-out; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cae, a:hover .logo-saltarin > g:last-child { animation: none; }
+  *, ::before, ::after { transition-duration: 1ms !important; }
+}

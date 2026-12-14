@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+public/min
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.claude
+AGENTS.md
+CLAUDE.md
